@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="theme-color" content="#1F5F47"><meta name="robots" content="noindex"><title>Ambil Data Sampling Tersimpan — Wakaf Produktif</title><link rel="icon" type="image/png" href="images/logo-wakaf-produktif-transparan.png"><style>:root{--hijau:#1F5F47;--hijau-tua:#0A3D2C;--hijau-pucat:#E8F4ED;--garis:#D4E4DA;--teks:#0F1F19;--abu:#64746B;--amber:#B45309;--wa:#25D366;--putih:#fff}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--teks);background:#F4F9F5;line-height:1.5}header{background:linear-gradient(135deg,var(--hijau-tua),var(--hijau));color:#fff;padding:18px 16px 16px}header h1{margin:0;font-size:20px}header p{margin:6px 0 0;font-size:13.5px;opacity:.92}main{max-width:760px;margin:0 auto;padding:14px 12px 40px}.kotak{background:var(--putih);border:1px solid var(--garis);border-radius:12px;padding:14px;margin-bottom:12px}.aman{background:var(--hijau-pucat);border-left:4px solid var(--hijau);font-size:13.5px;text-align:justify}.aman b{color:var(--hijau-tua)}.ringkas{font-size:15px;font-weight:700}.tombol{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}button{min-height:46px;padding:10px 14px;border-radius:10px;border:0;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:1 1 200px}.wa{background:var(--wa);color:#fff}.simpan{background:var(--hijau);color:#fff}.galat{background:#fff1e8;border-left:4px solid #c2410c;color:#7c2d12}.sumber h2{font-size:15px;margin:0 0 6px}.lencana{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;margin-left:6px;vertical-align:middle;background:#cfe9db;color:var(--hijau-tua)}.lencana.baru{background:#fde7c7;color:var(--amber)}.tabel{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}.tabel th,.tabel td{border-bottom:1px solid var(--garis);padding:6px 4px;text-align:left}.tabel th{color:var(--abu);font-weight:600}.gulir{overflow-x:auto}.kosong{text-align:center;color:var(--abu);font-size:15px;padding:18px 10px}footer{font-size:12px;color:var(--abu);text-align:center;margin-top:18px}@media (min-width:900px){main{max-width:900px}}</style></head><body><header>
+  <h1>🛟 Ambil Data Sampling Tersimpan</h1>
+  <p>Untuk timbangan sampel pohon (dried cherry) yang pernah diisi di dashboard dari perangkat ini.</p>
+</header><main>
+  <div class="kotak aman" role="note">
+    <b>Halaman ini hanya membaca.</b> Data di perangkat ini tidak dikirim ke server, tidak diubah, dan tidak dihapus. Kirim hasilnya ke Pak Adib lewat WhatsApp atau simpan berkasnya.<br>
+    <b>Jangan hapus data browser</b> sampai Pak Adib mengonfirmasi datanya sudah masuk. Bila dashboard biasa dibuka dari ikon di layar utama HP, buka halaman ini dari ikon yang sama juga.
+  </div>
+  <div id="status" class="kotak" role="status" aria-live="polite">Membaca data yang tersimpan di perangkat ini…</div>
+  <div id="aksi" class="kotak" hidden>
+    <div id="ringkas" class="ringkas"></div>
+    <div class="tombol">
+      <button id="btn-wa" class="wa" type="button">📤 Kirim ke WhatsApp Pak Adib</button>
+      <button id="btn-simpan" class="simpan" type="button">💾 Simpan berkas</button>
+    </div>
+  </div>
+  <div id="daftar"></div>
+  <footer>Wakaf Produktif · Kebun Kopi Ngantang</footer>
+</main><script>
+'use strict';
+// Read-only rescue for panen_sampling data held on this device.
+// Reads localStorage keys and existing Firestore offline-cache databases only.
+// Never writes to localStorage, never sends to Firestore, never creates or upgrades a database.
+const el=id=>document.getElementById(id);
+const angka=v=>{if(v==null||v==='')return null;const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:null;};
+const BASE_REKAM=52; // jumlah sesi berisi dried di server per 19 Des 2026
+let hasil={dibuat:new Date().toISOString(),perangkat:navigator.userAgent,localStorage:[],indexedDB:[]};
+
+function ambilSesi(obj){
+  let data=obj&&obj.data!==undefined?obj.data:obj;
+  if(!Array.isArray(data))return null;
+  return data.filter(x=>x&&typeof x==='object'&&(x.pohon_id||x.cherry_gram!=null||x.dried_gram!=null||x.type==='final'));
+}
+function bacaLS(){
+  const keluar=[];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(!/sampl|recovery_preserved|antri|outbox|queue/i.test(k))continue;
+      const raw=localStorage.getItem(k)||'';
+      let obj=null;try{obj=JSON.parse(raw);}catch(e){}
+      const sesi=obj?ambilSesi(obj):null;
+      keluar.push({kunci:k,ukuran:raw.length,updated_at:obj&&obj.updated_at||null,sesi:sesi,mentah:sesi?null:raw.slice(0,200000)});
+    }
+  }catch(e){keluar.push({kunci:'(galat)',galat:String(e)});}
+  return keluar;
+}
+function bukaTanpaBuat(nama){
+  return new Promise((ok,gagal)=>{
+    const req=indexedDB.open(nama);
+    req.onupgradeneeded=e=>{e.target.transaction.abort();};
+    req.onsuccess=()=>ok(req.result);req.onerror=()=>gagal(req.error);req.onblocked=()=>gagal(Error('terblokir'));
+  });
+}
+function semuaIsi(db,store){
+  return new Promise(ok=>{
+    try{const tx=db.transaction(store,'readonly');const r=tx.objectStore(store).getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([]);}catch(e){ok([]);}
+  });
+}
+async function bacaIDB(){
+  const keluar=[];
+  if(typeof indexedDB==='undefined'||typeof indexedDB.databases!=='function')return keluar;
+  const daftar=await indexedDB.databases();
+  for(const d of daftar){
+    if(!d.name||!/firestore|wkkn|wakaf|sampl/i.test(d.name))continue;
+    try{
+      const db=await bukaTanpaBuat(d.name);
+      const stores=[...db.objectStoreNames];
+      const info={nama:d.name,stores:stores,temuan:[]};
+      for(const s of stores){
+        if(!/mutation|pending|queue|sampl|remoteDocument/i.test(s))continue;
+        const isi=await semuaIsi(db,s);
+        isi.forEach(v=>{let t='';try{t=JSON.stringify(v);}catch(e){return;}
+          if(/dried_gram|panen_sampling|sampling_2026/.test(t))info.temuan.push({store:s,isi:t.slice(0,400000)});});
+      }
+      db.close();keluar.push(info);
+    }catch(e){keluar.push({nama:d.name,galat:String(e)});}
+  }
+  return keluar;
+}
+function tabel(sesi){
+  const ada=sesi.filter(x=>angka(x.dried_gram)!=null||angka(x.dried_final_gram)!=null||angka(x.gb_gram)!=null);
+  if(!ada.length)return '<div class="kosong">Tidak ada timbangan dried/GB di sumber ini.</div>';
+  ada.sort((a,b)=>String(a.pohon_id).localeCompare(String(b.pohon_id))||String(a.tgl).localeCompare(String(b.tgl)));
+  return '<div class="gulir"><table class="tabel"><tr><th>Pohon</th><th>Tgl petik</th><th>Cherry (g)</th><th>Dried (g)</th><th>GB (g)</th></tr>'+
+    ada.map(x=>`<tr><td>${x.pohon_id||'—'}${x.type==='final'?' (final)':''}</td><td>${x.tgl||'—'}</td><td>${angka(x.cherry_gram)??'—'}</td><td>${angka(x.dried_gram)??angka(x.dried_final_gram)??'—'}</td><td>${angka(x.gb_gram)??angka(x.gb_final_gram)??'—'}</td></tr>`).join('')+'</table></div>';
+}
+function teksWA(){
+  const baris=['Data sampling tersimpan di perangkat ('+new Date().toLocaleString('id-ID')+')'];
+  hasil.localStorage.forEach(s=>{if(!s.sesi)return;
+    const ada=s.sesi.filter(x=>angka(x.dried_gram)!=null||angka(x.dried_final_gram)!=null||angka(x.gb_gram)!=null);
+    baris.push('','['+s.kunci+'] '+s.sesi.length+' sesi, '+ada.length+' berisi timbangan');
+    ada.forEach(x=>baris.push(`${x.pohon_id} ${x.tgl||''} cherry ${angka(x.cherry_gram)??'-'} g · dried ${angka(x.dried_gram)??angka(x.dried_final_gram)??'-'} g${angka(x.gb_gram)!=null?' · GB '+angka(x.gb_gram)+' g':''}`));});
+  hasil.indexedDB.forEach(d=>{if(d.temuan&&d.temuan.length)baris.push('','[cache '+d.nama+'] '+d.temuan.length+' catatan sampling tertahan — kirim juga berkasnya');});
+  return baris.join('\n');
+}
+function simpanBerkas(){
+  const blob=new Blob([JSON.stringify(hasil,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='sampling-tersimpan-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';
+  document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+}
+(async()=>{
+  const status=el('status'),daftar=el('daftar');
+  try{
+    hasil.localStorage=bacaLS();
+    try{hasil.indexedDB=await bacaIDB();}catch(e){hasil.indexedDB=[{galat:String(e)}];}
+    let maxDried=0,adaApa=false;
+    hasil.localStorage.forEach(s=>{
+      const div=document.createElement('div');div.className='kotak sumber';
+      if(s.sesi){
+        const nDried=s.sesi.filter(x=>angka(x.dried_gram)!=null||angka(x.dried_final_gram)!=null).length;
+        maxDried=Math.max(maxDried,nDried);adaApa=true;
+        div.innerHTML=`<h2>${s.kunci}<span class="lencana${nDried>BASE_REKAM?' baru':''}">${nDried} berisi dried</span></h2><div style="font-size:13px;color:var(--abu)">${s.sesi.length} sesi · disimpan ${s.updated_at||'—'}</div>`+tabel(s.sesi);
+      }else{
+        div.innerHTML=`<h2>${s.kunci}</h2><div style="font-size:13px;color:var(--abu)">${s.ukuran} karakter (bukan daftar sampling)</div>`;
+      }
+      daftar.append(div);
+    });
+    let nCache=0;hasil.indexedDB.forEach(d=>{if(d.temuan)nCache+=d.temuan.length;});
+    if(nCache){adaApa=true;const div=document.createElement('div');div.className='kotak sumber';div.innerHTML=`<h2>Cache dashboard<span class="lencana baru">${nCache} catatan sampling</span></h2><div style="font-size:13px">Ada perubahan sampling yang tersimpan di cache perangkat. Isinya ikut di berkas yang disimpan.</div>`;daftar.append(div);}
+    if(!adaApa){status.textContent='Tidak ada data sampling di perangkat ini. Bila dashboard biasa dibuka dari browser lain atau dari ikon layar utama, buka halaman ini dari tempat yang sama.';return;}
+    status.textContent='Selesai membaca. Tidak ada yang diubah.';
+    el('aksi').hidden=false;
+    el('ringkas').textContent=maxDried>BASE_REKAM?`Ada ${maxDried} sesi berisi timbangan dried — lebih banyak dari yang tercatat di server (${BASE_REKAM}). Mohon kirim ke Pak Adib.`:(nCache?`${nCache} catatan sampling tertahan di cache. Mohon kirim berkasnya ke Pak Adib.`:`${maxDried} sesi berisi timbangan dried (sama dengan server). Tetap boleh dikirim untuk dicocokkan.`);
+    el('btn-wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(teksWA()),'_blank');
+    el('btn-simpan').onclick=simpanBerkas;
+  }catch(e){status.className='kotak galat';status.textContent='Data belum bisa dibaca: '+e.message;}
+})();
+</script></body></html>
