@@ -12,6 +12,8 @@ The public dashboard reads operational reports and wages without login. Entry st
 
 ## Backend is staged, not activated
 
+> Superseded in part on 25 December 2026: the owner chose Cloud Functions. See `CURRENT.md` for the current status; the text below is the earlier record.
+
 The Node 22 `wage-backend/` processor uses the report's business date, not the submitting device clock, and derives one unpaid entitlement per canonical worker/day. Matching original report/receipt pairs, explicit worker/rate policy, historical wage suppression, correction holds and same-day conflicts are checked in transactions. Historical legacy reports require explicit SHA-256 attestations and a finite trusted Admin invocation; receipts are not invented.
 
 **The owner declined billing activation. Cloud Functions are not deployed, and ongoing automatic processing of future entries is not installed.** The Firebase configuration deliberately does not select a Functions codebase. No recurring Thar Lay/server job, browser financial writer or substitute payment automation is installed.
