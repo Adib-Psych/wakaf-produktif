@@ -1,6 +1,15 @@
 # Wakaf — current working information
 
-Updated: 14 November 2026. Active short handover; historical registers are evidence, not a queue to replay.
+Updated: 25 December 2026. Active short handover; historical registers are evidence, not a queue to replay.
+
+## Automatic wages move to Cloud Functions — 25 December 2026
+
+Reports filed on 25 Dec reached the server but no entitlement was formed: the Thar Lay listener had been unreachable (SSH refused) since 18 Dec, and its alarm reported only once. The owner chose Cloud Functions the same day, which replaces the earlier "billing declined" decision for this workload once he activates Blaze.
+
+- `wage-backend/index.cjs`: four document-created triggers form the entitlement and then its payment permit (`buatIzin`), as the listener did. `wagesSweep` runs at 12:00 and 23:00 WIB and catches anything missed, including reports filed before deployment. No payment is ever recorded.
+- `firebase.json` now has the `wages` codebase. Deploy only with `firebase deploy --only functions:wages --project wakaf-ngantang`; never a bare `firebase deploy`, which would also publish Rules.
+- `operations/alarm/alarm_upah_macet.py` checks the outcome (every report has a processing record within 15 minutes) and repeats daily until recovery, whatever the cause.
+- **Status: code ready, not deployed.** Order: owner activates Blaze and a budget alert → deploy → run the sweep once → confirm the 23 and 24 Dec entitlements → install the new alarm → retire the Thar Lay listener.
 
 ## Agent roles — 9 November 2026 (ADR-049)
 

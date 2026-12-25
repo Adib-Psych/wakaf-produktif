@@ -1,5 +1,20 @@
 {
   "firestore": {
     "rules": "recovery/firestore.production.rules"
-  }
+  },
+  "functions": [
+    {
+      "source": "wage-backend",
+      "codebase": "wages",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        "test",
+        "paket",
+        "*.md",
+        "firebase.test.json",
+        "*-debug.log"
+      ]
+    }
+  ]
 }

@@ -1,5 +1,7 @@
 # Server-only automatic unpaid wage entitlements
 
+> 25 Des 2026: pemilik memilih Cloud Functions (`index.cjs`: pemicu + izin bayar + `wagesSweep`). Status pemasangan dan urutannya ada di `CURRENT.md`. Sampai fungsi terpasang, jalur di bawah adalah catatan pendengar server.
+
 ## Pembentukan hak upah saat entry + sapuan malam (ADR-050, 9 Nov 2026) — jalur yang DIPAKAI
 
 Karena Cloud Functions tidak dipasang (billing ditolak), `nightly.cjs` memanggil `processCreated` yang sama dari Thar Lay dengan Application Default Credentials Hermes (di luar repo). Atas arahan Wakif (9 Nov), hak upah dibentuk **saat ada entry**:
