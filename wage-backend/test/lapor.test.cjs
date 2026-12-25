@@ -7,7 +7,7 @@ const {getFirestore}=require('firebase-admin/firestore');
 const {jalankan,hariIni}=require('../lapor.cjs');
 const {processCreated}=require('../processor.cjs');
 const enabled=!!process.env.FIRESTORE_EMULATOR_HOST,o={skip:!enabled};
-const app=enabled?initializeApp({projectId:'demo-wakaf-wages'},'lapor-tests'):null,db=app?getFirestore(app):null;
+const app=enabled?initializeApp({projectId:'demo-wakaf-lapor'},'lapor-tests'):null,db=app?getFirestore(app):null;
 const N='w_00000000000000000000000a',C='w_00000000000000000000000b';
 const mundur=n=>new Date(Date.now()+7*3600e3-n*864e5).toISOString().slice(0,10);
 const auth=(uid,x={})=>({uid,token:{email_verified:true,firebase:{sign_in_provider:'google.com'},...x}});
