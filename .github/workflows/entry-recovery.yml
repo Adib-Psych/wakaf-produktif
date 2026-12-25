@@ -72,6 +72,9 @@ jobs:
           CHROME_PATH=$(node tests/browser-path.cjs) node --test tests/account-session-runtime.browser.cjs
           CHROME_PATH=$(node tests/browser-path.cjs) node --test recovery/payroll-dialog.browser.cjs recovery/payroll-batch.browser.cjs recovery/payroll-fund-reporting.test.cjs
           CHROME_PATH=$(node tests/browser-path.cjs) node tests/pratinjau-mode.browser.cjs
+      - name: Lapor kebun page against the server function (demo Firestore only)
+        working-directory: wage-backend
+        run: CHROME_PATH=$(cd .. && node tests/browser-path.cjs) ../recovery/node_modules/.bin/firebase emulators:exec --only firestore --project demo-wakaf-wages --config firebase.test.json 'node ../tests/lapor-kebun.e2e.cjs'
       - name: Integrated dashboard, public controls and real PNG artifacts (network blocked)
         env:
           WAKAF_EVIDENCE: ${{ runner.temp }}/wakaf-payroll-phone

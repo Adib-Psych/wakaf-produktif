@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 
 SITUS = 'https://adib-psych.github.io/wakaf-produktif/'
-INTI = ('monitor-v2.html', 'lapor.html', 'ambil-antrian.html', 'firebase-config.js')
+INTI = ('monitor-v2.html', 'lapor.html', 'lapor-kebun.html', 'ambil-antrian.html', 'firebase-config.js')
 DILEWATI = ('.github/', 'tests/', 'operations/tests/', 'recovery/node_modules/', 'node_modules/')
 
 

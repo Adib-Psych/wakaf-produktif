@@ -1,6 +1,19 @@
 # Wakaf — current working information
 
-Updated: 25 December 2026. Active short handover; historical registers are evidence, not a queue to replay.
+Updated: 26 December 2026. Active short handover; historical registers are evidence, not a queue to replay.
+
+## Worker page `lapor-kebun.html` — 26 December 2026 (ADR-062)
+
+Owner-approved from a clickable preview on 26 Dec. The official worker link is now `lapor-kebun.html`; `lapor.html`, the installed icon and the dashboard's worker cards point to it.
+
+- **One server door.** The page never touches Firestore; every action goes through the callable `laporKebun` (`wage-backend/lapor.cjs`), which checks the Google account and `entry_grants`. `firestore.rules` is unchanged. New collections `report_extras`, `report_proposals`, `payroll_batches` are server-only.
+- **Duplicates.** Same worker + date + activity is refused in the transaction. Another activity on the same day is accepted with the same duration; the wage stays one.
+- **Corrections and cancellations** append `device_koreksi` operations; originals are never rewritten. `processor.cjs` computes from the latest body, withdraws or recreates the unpaid entitlement, and the sweep recomputes corrected days. If the wage is already paid, the change becomes a proposal only a `staff` account can approve; money already handed over stays in cash as an advance.
+- **Payment recording.** `staff_entry` may record only for `PEKERJA_DIBAYARKAN` (Lek Nardi). Its `payroll_grants` document must stay absent so the dashboard path cannot bypass this.
+- **Paying ahead** (max 7 half days) reuses the kasbon ledger with `muka:true`: one full cash-out row on the day handed over; later wages of the same fund settle automatically and their cash rows are net (`keluar_bruto`, `potong_kasbon`).
+- **Regression closed:** a later report on an already paid day used to rewrite the entitlement, and the payroll reader would then withhold the whole wage book. Paid days are now never touched by later reports.
+- Tests: `wage-backend/test/lapor.test.cjs` (emulator), `tests/lapor-kebun.e2e.cjs` (browser + emulator), reader chains in `tests/koreksi-detail-perangkat.test.cjs`.
+- **Not yet demonstrated (ADR-057):** a genuine report from Christo's own phone.
 
 ## Automatic wages move to Cloud Functions — 25 December 2026
 

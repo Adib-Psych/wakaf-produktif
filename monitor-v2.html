@@ -6044,7 +6044,7 @@ function renderUpahTable() {
       ? ` <span style="background:#8B8579;color:#fff;padding:1px 6px;border-radius:8px;font-size:9px;font-weight:700" title="${it.archived_at ? formatTglShort(it.archived_at.slice(0,10)) : ''}${it.archived_reason ? ' — ' + it.archived_reason : ''}">📦 ARSIP</span>`
       : '';
     const statusBadge = isLunas
-      ? `<span class="pill compliant">✅ Lunas</span>${archBadge}<div style="font-size:9px;color:var(--mute);margin-top:2px">${it.bayar_tgl?formatTgl(it.bayar_tgl):''}</div>`
+      ? `<span class="pill compliant">✅ Lunas</span>${archBadge}<div style="font-size:9px;color:var(--mute);margin-top:2px">${it.bayar_tgl?formatTgl(it.bayar_tgl):''}${window.WAGE_PAYER&&window.WAGE_PAYER[String(it.id)]?'<br>'+window.WAGE_PAYER[String(it.id)]:''}</div>`
       : `<span class="pill alert">⏳ Belum</span>`;
     const rowStyle = isArchived ? 'opacity:0.6;background:#fafaf7' : '';
     // Checkbox available for ALL items: belum (batch pay) + lunas (bukti bayar generation)
@@ -19367,8 +19367,8 @@ function renderWorkersTab() {
     });
   }
 
-  // 14 Nov 2026: link lama lapor.html?w=<TOKEN> dipensiunkan; satu tautan resmi untuk semua pekerja.
-  const entryUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'monitor-v2.html#isi-laporan';
+  // 14 Nov 2026: link lama lapor.html?w=<TOKEN> dipensiunkan; satu tautan resmi untuk semua pekerja (26 Des 2026: lapor-kebun.html).
+  const entryUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'lapor-kebun.html';
 
   // ⭐ 27 Jun 2026: Grid tampilkan pekerja AKTIF + di-PAUSE (transisi, reversible) — sembunyikan
   // HANYA yang RETIRED permanen (KUMPUL/YIT/ANTO, retired:true, never return). Pause (active:false,
@@ -20817,7 +20817,7 @@ window.applyOwnerSnapshot=v=>{
  window.ownerWageSnapshot=structuredClone({wageProcessing:v.wageProcessing||[],wageBindings:v.wageBindings||[],_meta:v._meta||{}});
  window.ownerRenderErrors=[];
  document.querySelectorAll('[data-tier="wakif"]').forEach(n=>n.style.display='');
- window.privateViewEpoch++;STATE.laporan=structuredClone(v.reports);window.WAGE_ACTIVITY=structuredClone(v.wageActivity||{});
+ window.privateViewEpoch++;STATE.laporan=structuredClone(v.reports);window.WAGE_ACTIVITY=structuredClone(v.wageActivity||{});window.WAGE_PAYER=structuredClone(v.wagePayer||{});
  UPAH_ITEMS=structuredClone(v.upah||[]);CASHBOOK=structuredClone(v.cashbook||[]);OPT_OBSERVATIONS=structuredClone(v.opt||[]);PANEN_DATA=structuredClone(v.panen||[]);PANEN_LOTS_DATA=structuredClone(v.lots||[]);PANEN_SAMPLING_DATA=structuredClone(v.sampling||[]);MILESTONES=structuredClone(v.milestones||[]);SOP_STATUS=structuredClone(v.sopStatus||{});CABUT_DATA=structuredClone(v.cabut||[]);BENCHMARK_DATA=structuredClone(v.benchmark||[]);KASBON_DATA=structuredClone(v.kasbon||[]);window.OWNER_INVOICES=structuredClone(v.invoices);
  PUPUK_DATA=structuredClone(v.pupuk||{});DISTRIBUSI_DATA=structuredClone(v.pic||[]);Object.keys(SOP_AKTIVITAS_PER_BULAN).forEach(k=>delete SOP_AKTIVITAS_PER_BULAN[k]);for(let m=1;m<=12;m++)SOP_AKTIVITAS_PER_BULAN[m]={fase:'Sumber belum tercakup',aktivitas:[]};
  if(v.sop){Object.keys(SOP_AKTIVITAS_PER_BULAN).forEach(k=>delete SOP_AKTIVITAS_PER_BULAN[k]);Object.assign(SOP_AKTIVITAS_PER_BULAN,structuredClone(v.sop.aktivitas_per_bulan));}

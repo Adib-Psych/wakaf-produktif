@@ -64,3 +64,12 @@ test('private projection rejects wrong source and changed original fund or ident
  assert.throws(()=>api.buildPayrollState(input({wage:{...privateWage,eligible:false},source:'pribadi'})),/original/);
  for(const fund of ['K4 ', 'k4', 'other'])assert.throws(()=>api.buildPayrollState(input({wage:{...wage,fund},source:'pribadi'})),/original/);
 });
+
+test('ADR-062: upah dari uang di muka dibukukan neto; potongan lebih besar dari upah ditolak',()=>{
+ const wage={id:'wage_v1_UJI_2026-11-02',pelapor:'UJI',worker:'Uji',tgl:'2026-11-02',model:'harian',qty:1,satuan:'setengah_hari',tarif:50000,status:'belum',eligible:true,sources:[{lane:'device_reports',report_id:'lap_x',revision:1}],fund:'K1_K3'};
+ const state=api.buildPayrollState({wage,status:'lunas',paidDate:'2026-11-01',source:'wakif',reason:'Dibayar di muka 2026-11-01',eventId:'pe_muka',uid:'u',stamp:'2026-11-02T00:00:00Z'});
+ const kasbon=n=>[{id:'km_1',muka:true,pelapor:'UJI',jumlah:150000,terpotong:n,potongan:[{tgl:'2026-11-02',jumlah:n,upah_ids:[wage.id]}]},{id:'kb_lama',pelapor:'UJI',potongan:[{jumlah:9,upah_ids:[1,2]}]}];
+ const muka={id:'cb_km_1',tgl:'2026-11-01',keluar:150000,ref:'kasbon_km_1'},run=k=>api.projectPayroll({upah:[wage],cashbook:[muka],states:[state],kasbon:k});
+ const p=run(kasbon(50000));assert.equal(p.upah[0].status,'lunas');assert.equal(p.cashbook.reduce((n,x)=>n+x.keluar,0),150000);assert.equal(p.cashbook[1].keluar_bruto,50000);assert.equal(p.cashbook[1].potong_kasbon,50000);
+ assert.equal(run(null).cashbook[1].keluar,50000);assert.equal('keluar_bruto' in run(null).cashbook[1],false);assert.throws(()=>run(kasbon(60000)));
+});

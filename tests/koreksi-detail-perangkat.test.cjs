@@ -57,3 +57,21 @@ test('kolom aktivitas Upah memakai detail ringkas',async()=>{
  const c=await load();const map=c.wageActivityMap([{id:'w1',sources:[{report_id:body.id}]}],v.reports);
  assert.ok(map.w1.endsWith(' — '+corrected.detail));assert.ok(!map.w1.includes('Hermes'));
 });
+
+// ADR-062: koreksi penuh dan pembatalan laporan perangkat, hanya dari fungsi server laporKebun.
+function penuh(over={}){
+ const {body,rows}=setup(),asli=rows.device_reports[0].data,owner=asli.owner_uid;
+ const satu={...body,durasi:'full_day',tgl:'2026-11-12',tanggal:'2026-11-12'},dua={...satu,...(over.body||{})};
+ const buat=(cid,revision,predecessor,b,x={})=>({operation:{kind:'device_koreksi',command_id:cid,target:body.id,expected_revision:revision-1,predecessor,reason:'Salah tanggal',body:b,batal:false,actor_uid:'synthetic-actor',...x},owner_uid:owner,writer_epoch:3,roster_version:'r-1',revision,committed_at:'2026-12-26T02:00:00.000000000Z'});
+ const e1=buat('cmd_kor_1',2,body.id,satu,over.op1),e2=buat('cmd_kor_2',3,'cmd_kor_1',dua,over.op2),ev=[row('cmd_kor_1',e1),row('cmd_kor_2',e2)];
+ return {body,rows:{...rows,report_heads:[row(body.id,{revision:3,command_id:'cmd_kor_2',owner_uid:owner,body:dua})],operation_events:ev,operation_receipts:ev}};
+}
+test('koreksi penuh berantai diterima dan isi terakhir yang tampil',async()=>{
+ const {rows}=penuh();const v=await read(rows);assert.equal(v._meta.domains.reports.state,'available');assert.equal(v.reports[0].tanggal,'2026-11-12');assert.equal(v.reports[0].durasi,'full_day');assert.equal(v.reports[0]._provenance.integrity,'paired-device-correction-chain');
+});
+test('laporan yang dibatalkan tidak tampil dan tidak dihitung rusak',async()=>{
+ const {rows}=penuh({op2:{batal:true}});const v=await read(rows);assert.equal(v.reports.length,0);assert.equal(v._meta.domains.reports.rejected,0);
+});
+test('rantai koreksi yang tidak lengkap atau mengubah asal-usul ditolak',async()=>{
+ for(const over of [{op1:{batal:true}},{op2:{actor_uid:''}},{op2:{batal:'ya'}},{op2:{reason:' '}},{op2:{predecessor:'cmd_lain'}},{body:{created_at:'2020-01-01T00:00:00Z'}}]){const {rows}=penuh(over);const v=await read(rows);assert.equal(v.reports.length,0,JSON.stringify(over));assert.equal(v._meta.domains.reports.rejected,1);}
+});
