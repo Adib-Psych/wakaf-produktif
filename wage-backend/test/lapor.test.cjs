@@ -8,7 +8,7 @@ const {jalankan,hariIni}=require('../lapor.cjs');
 const {processCreated}=require('../processor.cjs');
 const enabled=!!process.env.FIRESTORE_EMULATOR_HOST,o={skip:!enabled};
 const app=enabled?initializeApp({projectId:'demo-wakaf-lapor'},'lapor-tests'):null,db=app?getFirestore(app):null;
-const N='w_00000000000000000000000a',C='w_00000000000000000000000b';
+const N='w_00000000000000000000000a',C='w_00000000000000000000000b',M='w_00000000000000000000000c';
 const mundur=n=>new Date(Date.now()+7*3600e3-n*864e5).toISOString().slice(0,10);
 const auth=(uid,x={})=>({uid,token:{email_verified:true,firebase:{sign_in_provider:'google.com'},...x}});
 const pemilik=auth('u-pemilik'),pencatat=auth('u-pencatat');
@@ -33,9 +33,9 @@ async function cocok(){
 const keluar=c=>c.reduce((n,x)=>n+x.keluar,0);
 beforeEach(async()=>{if(!enabled)return;for(const c of await db.listCollections())await db.recursiveDelete(c);
  const w=(t,n)=>({legacy_token:t,name:n,half_day:50000,full_day:100000,effective_from:'2026-10-01'});
- await db.doc('wage_policy/active').set({contract_version:1,workers:{[N]:w('NARDI','Pekerja A'),NARDI:w('NARDI','Pekerja A'),[C]:w('CHRISTO','Pekerja B'),CHRISTO:w('CHRISTO','Pekerja B')}});
+ await db.doc('wage_policy/active').set({contract_version:1,workers:{[N]:w('NARDI','Pekerja A'),NARDI:w('NARDI','Pekerja A'),[M]:w('MUSIMAN','Pekerja C'),[C]:w('CHRISTO','Pekerja B'),CHRISTO:w('CHRISTO','Pekerja B')}});
  const r=(id,name)=>({id,name,active:true,retired:false});
- await db.doc('entry_roster/active').set({version:'r1',workers:{[N]:r(N,'Pekerja A'),[C]:r(C,'Pekerja B')}});
+ await db.doc('entry_roster/active').set({version:'r1',workers:{[N]:r(N,'Pekerja A'),[C]:r(C,'Pekerja B'),[M]:r(M,'Pekerja C')}});
  await db.doc('device_entry_policy/active').set({enabled:true,epoch:1,roster_version:'r1'});
  await db.doc('entry_policy/active').set({paused:false,writer_epoch:1});
  for(const [u,role] of [['u-pemilik','staff'],['u-pencatat','staff_entry']])await db.doc('entry_grants/'+u).set({uid:u,enabled:true,role,worker_token:'',writer_epoch:1,grant_epoch:1});
@@ -97,7 +97,7 @@ test('bayar berkala dengan centang; pencatat hanya untuk pekerja yang diizinkan'
  const id=byId(),x={id,upah:[wid('NARDI',2),wid('NARDI',3)],tgl:hariIni()};for(let i=0;i<2;i++)assert.equal((await panggil(pencatat,'bayar',x)).serah,100000);
  await assert.rejects(panggil(pencatat,'bayar',{...x,id:byId()}),kode('lunas'));
  const p=await cocok();assert.equal(p.upah.filter(w=>w.status==='lunas').length,2);assert.equal(keluar(p.cashbook),100000);
- const m=await panggil(pencatat,'muat');assert.equal(m.belum.length,2);assert.equal(m.belum.find(w=>w.kode==='CHRISTO').boleh,false);assert.equal(m.riwayat.length,1);assert.deepEqual(m.usulan,[]);
+ const m=await panggil(pencatat,'muat');assert.deepEqual(m.pekerja.map(w=>w.kode).sort(),['CHRISTO','NARDI']);assert.equal(m.belum.length,2);assert.equal(m.belum.find(w=>w.kode==='CHRISTO').boleh,false);assert.equal(m.riwayat.length,1);assert.deepEqual(m.usulan,[]);
  await panggil(pencatat,'urungkan',{id});const q=await cocok();assert.equal(q.upah.filter(w=>w.status==='lunas').length,0);assert.equal(keluar(q.cashbook),0);
  await assert.rejects(panggil(pencatat,'urungkan',{id}),kode('isi'));await panggil(pencatat,'bayar',{...x,id:byId()});assert.equal(keluar((await cocok()).cashbook),100000);
  await panggil(pemilik,'bayar',{id:byId(),upah:[wid('CHRISTO',1)],tgl:hariIni()});await cocok();
@@ -150,7 +150,7 @@ test('K4 dan kebun lain di hari yang sama: laporan diterima, upah menunggu pemil
  await kirim();await kirim({kategori:'babat_rumput',kebun:['K4']});const m=await panggil(pencatat,'muat');assert.equal(m.belum.length,0);assert.equal(m.tahan[0].alasan,'mixed_funds');await cocok();
 });
 test('isi yang tidak masuk akal ditolak; hujan kosong diberi keterangan, bukan dianggap hasil ukur',o,async()=>{
- for(const [x,k] of [[{tanggal:mundur(-1)},'tanggal'],[{tanggal:'2026-09-01'},'tanggal'],[{kebun:[]},'kebun'],[{kebun:['K1','K4']},'kebun'],[{kategori:'bohong'},'kegiatan'],[{durasi:''},'durasi'],[{pelapor:'w_x'},'pelapor'],[{pohon:-1},'pohon'],[{foto:['data:text/html,x']},'foto']])await assert.rejects(kirim(x),kode(k),JSON.stringify(x));
+ for(const [x,k] of [[{tanggal:mundur(-1)},'tanggal'],[{tanggal:'2026-09-01'},'tanggal'],[{kebun:[]},'kebun'],[{kebun:['K1','K4']},'kebun'],[{kategori:'bohong'},'kegiatan'],[{durasi:''},'durasi'],[{pelapor:'w_x'},'pelapor'],[{pelapor:M},'pelapor'],[{pohon:-1},'pohon'],[{foto:['data:text/html,x']},'foto']])await assert.rejects(kirim(x),kode(k),JSON.stringify(x));
  const a=await kirim(),b=await kirim({kategori:'lain',hujan_24h:6.4,hujan_7d:41,cuaca_pagi:'cerah',cuaca_sumber:'open-meteo',foto:['data:image/jpeg;base64,'+'A'.repeat(100)]});
  assert.match((await get('device_reports/'+a)).submitted_body.alerts[0],/bukan hasil ukur/);assert.equal((await get('device_reports/'+b)).submitted_body.rainfall_24h,6.4);assert.equal((await panggil(pencatat,'foto',{id:b})).foto.length,1);
 });

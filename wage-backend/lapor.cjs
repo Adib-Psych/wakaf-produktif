@@ -20,6 +20,8 @@ const {validReportBody}=require('./report-body.cjs');
 const {buatIzin}=require('./izin-bayar.cjs');
 const {rencanaPotong,potong,keadaanLunas,pakaiMuka}=require('./muka.cjs');
 
+// Yang tampil = aktif di entry_roster DAN ada di sini (pratinjau yang disetujui: dua orang).
+const PELAPOR=['CHRISTO','NARDI'];
 const PEKERJA_DIBAYARKAN=['NARDI'],MAKS_HARI_MUKA=7;
 const KEGIATAN=['pemupukan_kimia','pemupukan_organik','babat_rumput','pemangkasan','panen','penjemuran','sortasi_buah','penyemprotan','build_rorak','kompos_kulit_kopi','tanam_penaung','opt_monitoring','lain'];
 const CUACA=['cerah','mendung','hujan_ringan','hujan_deras'];
@@ -52,7 +54,7 @@ function susun(b,masukan,{id,lama}){
  const m=masukan;
  if(!obj(m))tolak('isi','Isi laporan tidak terbaca.');
  const w=b.p.workers[m.pelapor],r=b.r.workers?.[m.pelapor];
- if(!w||!r||r.active!==true||r.retired!==false)tolak('pelapor','Pekerja ini tidak ada di daftar aktif.');
+ if(!w||!r||r.active!==true||r.retired!==false||!PELAPOR.includes(w.legacy_token)&&lama?.pelapor!==m.pelapor)tolak('pelapor','Pekerja ini tidak ada di daftar aktif.');
  if(!P.calendar(m.tanggal)||m.tanggal>hariIni()||m.tanggal<w.effective_from)tolak('tanggal','Tanggal kerja tidak bisa dipakai. Pilih hari ini atau hari sebelumnya.');
  const kebun=Array.isArray(m.kebun)?[...new Set(m.kebun)].sort():[];
  if(!kebun.length||kebun.some(k=>!['K1','K2','K3','K4'].includes(k)))tolak('kebun','Pilih kebunnya dulu.');
@@ -258,7 +260,7 @@ async function muat(db,u){
  const b=await db.runTransaction(tx=>dasar(tx,db),{readOnly:true});
  const [lap,heads,ev,ent,st,pr,kbs,batch,usul,ex]=await Promise.all([db.collection('device_reports').get(),db.collection('report_heads').get(),ambil('operation_events'),ambil('wage_entitlements'),ambil('payroll_states'),db.collection('wage_processing').get(),db.doc('sop_status/kasbon').get(),ambil('payroll_batches'),ambil('report_proposals'),db.collection('report_extras').select('cuaca_pagi','cuaca_siang','jumlah_foto').get()]);
  const kepala=new Map(heads.docs.map(d=>[d.id,d.data()])),peristiwa=new Map(ev.map(e=>[e.operation?.command_id,e])),lunas=new Map(st.filter(s=>s.status==='lunas').map(s=>[s.wage_id,s]));
- const kasbon=Array.isArray(kbs.data()?.data)?kbs.data().data:[],aktif=Object.values(b.r.workers).filter(w=>w.active&&!w.retired).map(w=>({id:w.id,nama:w.name,kode:token(b,w.id)})).filter(w=>w.kode),kode=new Set(aktif.map(w=>w.kode));
+ const kasbon=Array.isArray(kbs.data()?.data)?kbs.data().data:[],aktif=Object.values(b.r.workers).filter(w=>w.active&&!w.retired).map(w=>({id:w.id,nama:w.name,kode:token(b,w.id)})).filter(w=>PELAPOR.includes(w.kode)),kode=new Set(aktif.map(w=>w.kode));
  const cuaca=new Map(ex.docs.map(d=>[d.id,d.data()])),batas=new Date(Date.now()-60*864e5).toISOString().slice(0,10);
  const laporan=lap.docs.map(d=>{const v=d.data(),h=kepala.get(d.id),o=h&&peristiwa.get(h.command_id)?.operation,body=h?.body||v.submitted_body,key=kunciUpah(b,body),s=lunas.get(key),pot=P.potonganUntuk(kasbon,key).length>0;
   return {id:d.id,...ringkasBody(body),revisi:h?.revision||1,diperbaiki:o?.kind===P.KOREKSI?h.revision-1:0,batal:o?.batal===true,dibayar:s?s.paid_date:null,muka:!!s&&pot,foto:cuaca.get(d.id)?.jumlah_foto||0,usulan:usul.some(x=>x.report_id===d.id&&x.status==='menunggu')};}).filter(x=>x.tanggal>=batas&&kode.has(token(b,x.pelapor))).sort((a,c)=>c.tanggal.localeCompare(a.tanggal)||a.id.localeCompare(c.id));
