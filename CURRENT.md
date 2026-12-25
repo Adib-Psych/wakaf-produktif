@@ -11,6 +11,10 @@ Reports filed on 25 Dec reached the server but no entitlement was formed: the Th
 - `operations/alarm/alarm_upah_macet.py` checks the outcome (every report has a processing record within 15 minutes) and repeats daily until recovery, whatever the cause.
 - **Status: deployed 25 December 2026, 21:24 WIB** (commit `3dea84c`, five functions active). `wakaf-ngantang` was linked to the owner's existing billing account with his approval; no budget alert has been set. The sweep ran once and formed the 23 and 24 Dec entitlements with their permits. The new alarm replaced the SSH-based one. **Not yet demonstrated:** a genuine new worker report travelling through the live triggers; check the first one. The Thar Lay listener is unreachable and no longer needed; if it returns, both paths are idempotent.
 
+## Worker entry status — 25 December 2026
+
+Anonymous worker submissions have been refused by Rules since 21 October 2026 07:46 WIB; the old link was retired on 14 November. Only two accounts hold an entry grant and both are the owner's, so no worker can file from their own device yet (ADR-057 unmet). Per the owner's 20 September decision, Christo files for himself and for Lek Nardi, who has no phone: one `staff_entry` grant for Christo's own Google account is enough, without a payroll grant. Pending: Christo signs in once, the owner confirms the address, then the grant is created. The home-screen icon (`lapor.html` without `?w=`) now shows the redirect page instead of "URL tidak valid".
+
 ## Agent roles — 9 November 2026 (ADR-049)
 
 Claude changes code, rules, formulas, SOP content and data packages (code via PR); Hermes posts approved packages, runs routines, merges passing Claude PRs and files `keluhan` issues. See `CLAUDE.md` › Delivery.
