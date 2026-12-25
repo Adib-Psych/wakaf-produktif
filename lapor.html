@@ -1372,7 +1372,10 @@ async function init() {
   const params = new URLSearchParams(window.location.search);
   const tokenRaw = (params.get('w') || '').toUpperCase();
   if (!WORKER_MAP[tokenRaw]) {
-    document.getElementById('errorPage').classList.add('on');
+    // 25 Des 2026: ikon PWA di layar HP membuka lapor.html tanpa ?w=. Sesudah link dipensiunkan, arahkan
+    // ke formulir resmi, bukan "URL tidak valid".
+    if (LAPOR_LAMA_PENSIUN) document.body.classList.add('lapor-pensiun');
+    document.getElementById(LAPOR_LAMA_PENSIUN ? 'retiredPage' : 'errorPage').classList.add('on');
     return;
   }
   STATE.workerToken = tokenRaw;
