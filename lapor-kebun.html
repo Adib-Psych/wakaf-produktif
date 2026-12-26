@@ -3,6 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lapor Kebun — Wakaf Produktif Ngantang</title>
 <meta name="robots" content="noindex">
+<script>
+// Alamat resmi sejak 26 Des 2026 (login iPhone). Pratinjau PR dan uji lokal tidak dialihkan.
+// Laporan yang masih antre di alamat lama harus terkirim dari sini dulu, karena simpanan HP terpisah per alamat.
+(()=>{let antre=[];try{antre=JSON.parse(localStorage.getItem('lapor_kebun_antrian_v1')||'[]');}catch(_){}
+if(location.host==='adib-psych.github.io'&&!location.pathname.includes('/pratinjau/')&&!(antre&&Object.keys(antre).length))location.replace('https://wakaf-ngantang.firebaseapp.com/');})();
+</script>
 <meta name="theme-color" content="#ede1e8">
 <link rel="manifest" href="worker-manifest.json">
 <link rel="icon" href="images/logo-wakaf-produktif-transparan.png">

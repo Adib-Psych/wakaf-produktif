@@ -4,7 +4,10 @@ Updated: 26 December 2026. Active short handover; historical registers are evide
 
 ## Worker page `lapor-kebun.html` — 26 December 2026 (ADR-064)
 
-Owner-approved from a clickable preview on 26 Dec. The official worker link is now `lapor-kebun.html`; `lapor.html`, the installed icon and the dashboard's worker cards point to it.
+Owner-approved from a clickable preview on 26 Dec. The official worker link is `https://wakaf-ngantang.firebaseapp.com/` (Firebase Hosting, same origin as `authDomain`); `lapor-kebun.html` on GitHub Pages, `lapor.html`, the installed icon and the dashboard's worker cards lead there.
+
+- **Sign-in on iPhone (26 Dec):** from GitHub Pages, Google sign-in on Christo's iPhone ended in Firebase's "missing initial state" (reproduced in WebKit when the reply lands in another tab). The page now uses Google's own button and `signInWithCredential`, with a same-tab redirect as the second way. Do not move the worker page back to another origin than `authDomain`; locked by `tests/lapor-hosting.test.cjs`.
+- **Deploy after merge:** a merge updates GitHub Pages only. Changes to `lapor-kebun.html`, `recovery/lapor-kebun*.js` or `firebase-config.js` also need, from Luna: `firebase deploy --only hosting --project wakaf-ngantang --non-interactive`. `operations/hosting/rakit.cjs` assembles exactly six files; never publish the repository root.
 
 - **One server door.** The page never touches Firestore; every action goes through the callable `laporKebun` (`wage-backend/lapor.cjs`), which checks the Google account and `entry_grants`. `firestore.rules` is unchanged. New collections `report_extras`, `report_proposals`, `payroll_batches` are server-only.
 - **Duplicates.** Same worker + date + activity is refused in the transaction. Another activity on the same day is accepted with the same duration; the wage stays one.
