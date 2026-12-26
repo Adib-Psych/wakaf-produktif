@@ -20,7 +20,7 @@ const equal=(a,b)=>canonical(a)===canonical(b);
 // ADR-054 (keluhan #48): device-lane detail amendment. Only `detail` may differ from the original body;
 // date, worker, duration, plots, category and every other field stay locked to the original.
 export const DEVICE_DETAIL_KIND='device_detail';
-// ADR-062: full correction or cancellation of a device report, written only by the laporKebun server function.
+// ADR-064: full correction or cancellation of a device report, written only by the laporKebun server function.
 export const DEVICE_CORRECTION_KIND='device_koreksi';
 export function sameExceptDetail(original,next){
  if(!map(original)||!map(next))return false;
@@ -68,7 +68,7 @@ export function authority(input){
    if(!keys(e,'operation owner_uid writer_epoch roster_version revision committed_at')||!receipt||!equal(e,receipt)||e.writer_epoch!==binding.writer_epoch||e.roster_version!==binding.roster_version||!timestamp(e.committed_at)||e.owner_uid!==owner||e.revision!==revision)fail();
    const o=e.operation,full=o?.kind===DEVICE_CORRECTION_KIND;
    if(!keys(o,'kind command_id target expected_revision predecessor reason body'+(full?' batal actor_uid':''))||!full&&o.kind!==DEVICE_DETAIL_KIND||o.command_id!==cid||!/^cmd_[A-Za-z0-9_-]{1,96}$/.test(cid)||o.target!==r.id||o.body?.id!==r.id||o.expected_revision!==revision-1||typeof o.reason!=='string'||!o.reason.trim()||o.reason.length>500||!validReportBody(o.body)||first&&!equal(h.body,o.body))fail();
-   // Wording-only amendments stay locked to the original; full corrections (ADR-062) come from the server function only.
+   // Wording-only amendments stay locked to the original; full corrections (ADR-064) come from the server function only.
    if(!full&&!sameExceptDetail(body,o.body))fail();
    if(full&&(typeof o.batal!=='boolean'||typeof o.actor_uid!=='string'||!o.actor_uid||o.batal&&!first||o.body.schema_version!=='3.5'||o.body.created_at!==body.created_at||o.body.src!==body.src))fail();
    if(first){cancelled=full&&o.batal;entry.full=full;}

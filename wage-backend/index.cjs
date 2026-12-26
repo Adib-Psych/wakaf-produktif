@@ -5,7 +5,7 @@
  *   · satu sapuan terjadwal 2× sehari: mengejar laporan yang terlewat, termasuk yang masuk
  *     sebelum fungsi ini dipasang (pemicu tidak pernah berbunyi untuk dokumen lama).
  * Semuanya idempoten, jadi pemicu ulang dan sapuan tidak menggandakan hak upah.
- *   · satu fungsi panggil (laporKebun) untuk halaman lapor: laporan, koreksi, dan catatan bayar (ADR-062).
+ *   · satu fungsi panggil (laporKebun) untuk halaman lapor: laporan, koreksi, dan catatan bayar (ADR-064).
  * Pemicu dan sapuan tidak pernah membayar. Satu pengecualian: upah yang uangnya SUDAH diserahkan di
  * muka dicatat lunas dari sisa uang itu (muka.cjs).
  */

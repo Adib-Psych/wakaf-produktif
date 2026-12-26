@@ -1,6 +1,6 @@
 'use strict';
 /*
- * HALAMAN LAPOR KEBUN — satu pintu server (ADR-062, disetujui Adib 26 Des 2026).
+ * HALAMAN LAPOR KEBUN — satu pintu server (ADR-064, disetujui Adib 26 Des 2026).
  *
  * Halaman pekerja tidak menulis ke Firestore. Semua lewat fungsi ini, jadi aturan berikut berlaku
  * apa pun yang terjadi di HP:

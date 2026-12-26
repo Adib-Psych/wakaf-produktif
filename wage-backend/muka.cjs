@@ -1,6 +1,6 @@
 'use strict';
 /*
- * BAYAR DI MUKA (ADR-062, keputusan Adib 26 Des 2026; dasar kasbon ADR-035).
+ * BAYAR DI MUKA (ADR-064, keputusan Adib 26 Des 2026; dasar kasbon ADR-035).
  * Uang yang diserahkan sebelum dikerjakan dicatat di sop_status/kasbon dengan `muka:true` dan satu
  * baris kas keluar penuh pada hari diserahkan. Begitu hak upah hari kerja sesudahnya terbentuk,
  * upah itu dicatat lunas dari sisa uang tersebut, yang terlama dulu, dalam dana yang sama.

@@ -65,7 +65,7 @@ test('private projection rejects wrong source and changed original fund or ident
  for(const fund of ['K4 ', 'k4', 'other'])assert.throws(()=>api.buildPayrollState(input({wage:{...wage,fund},source:'pribadi'})),/original/);
 });
 
-test('ADR-062: upah dari uang di muka dibukukan neto; potongan lebih besar dari upah ditolak',()=>{
+test('ADR-064: upah dari uang di muka dibukukan neto; potongan lebih besar dari upah ditolak',()=>{
  const wage={id:'wage_v1_UJI_2026-11-02',pelapor:'UJI',worker:'Uji',tgl:'2026-11-02',model:'harian',qty:1,satuan:'setengah_hari',tarif:50000,status:'belum',eligible:true,sources:[{lane:'device_reports',report_id:'lap_x',revision:1}],fund:'K1_K3'};
  const state=api.buildPayrollState({wage,status:'lunas',paidDate:'2026-11-01',source:'wakif',reason:'Dibayar di muka 2026-11-01',eventId:'pe_muka',uid:'u',stamp:'2026-11-02T00:00:00Z'});
  const kasbon=n=>[{id:'km_1',muka:true,pelapor:'UJI',jumlah:150000,terpotong:n,potongan:[{tgl:'2026-11-02',jumlah:n,upah_ids:[wage.id]}]},{id:'kb_lama',pelapor:'UJI',potongan:[{jumlah:9,upah_ids:[1,2]}]}];

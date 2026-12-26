@@ -11,7 +11,7 @@
  * Modul ini membuat izin itu mengikuti protokol recovery/PAYROLL-RECORDING.md, satu transaksi
  * per upah, hanya create (tidak pernah mengubah izin yang ada). Syarat (semua harus lolos):
  *   1. hak upah ada, eligible:true, status 'belum', minimal satu sumber (kegiatan lain di hari yang
- *      sama = sumber tambahan, upahnya tetap satu; ADR-062);
+ *      sama = sumber tambahan, upahnya tetap satu; ADR-064);
  *   2. wage_processing/{wageId} berstatus created/existing dengan alasan 'eligible';
  *   3. belum ada payroll_states/{wageId} (belum pernah dicatat dibayar);
  *   4. tidak ada baris upah lama (upah/active) untuk pekerja + tanggal yang sama;

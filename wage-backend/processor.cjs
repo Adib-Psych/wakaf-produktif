@@ -45,7 +45,7 @@ function legacyReason(lane,id,raw,receipt,p,acceptLegacy){
  const {last_synced_at,last_edited_at,...body}=raw;
  return body.id!==id||!validReportBody(body)?'legacy_body_invalid':null;
 }
-// Koreksi laporan perangkat (ADR-062): rantai `device_koreksi` boleh mengubah isi atau membatalkan laporan.
+// Koreksi laporan perangkat (ADR-064): rantai `device_koreksi` boleh mengubah isi atau membatalkan laporan.
 // Aslinya tidak pernah ditulis ulang; yang dihitung untuk upah adalah isi terakhir (kepala).
 const KOREKSI='device_koreksi';
 function koreksiSah(id,head,event,receipt,value){
