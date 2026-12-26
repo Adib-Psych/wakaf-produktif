@@ -118,9 +118,10 @@ export function mountLaporKebun(S0,{simpan=globalThis.localStorage}={}){
  function gambar(atas){
   $('hari').textContent=tanggal(hariWIB());$('akun').hidden=!user;$('akun').textContent=user?user.email||'Akun':'';$('akun').setAttribute('aria-label','Akun Google '+(user?.email||'')+', tekan untuk ganti');
   $('tabs').hidden=!D;if(D)$('tabs').innerHTML=[['isi','Isi laporan'],['daf','Laporan terakhir'+(milikku().length?` (${milikku().length})`:'')],['byr','Bayar'],...(D.pemilik?[['usl','Usulan'+(D.usulan.length?` (${D.usulan.length})`:'')]]:[])].map(([k,l])=>`<button type="button" role="tab" data-t="${k}" aria-selected="${tab===k}">${l}</button>`).join('');
-  $('layar').innerHTML=!user?`<div class="isi">${kabar()}<p>Masuk sekali dengan akun Google yang diizinkan Pak Adib. Berikutnya langsung terbuka.</p></div><div class="kaki"><button class="pri" type="button" data-a="masuk">Masuk dengan Google</button></div>`
+  $('layar').innerHTML=!user?`<div class="isi">${kabar()}<p>Masuk sekali dengan akun Google yang diizinkan Pak Adib. Berikutnya langsung terbuka.</p>${S0.tombol?'<div id="gsi" style="min-height:44px"></div>':''}</div><div class="kaki">${S0.tombol?'<p class="small">Tombolnya tidak jalan?</p><button type="button" data-a="masuk">Coba cara lain</button>':'<button class="pri" type="button" data-a="masuk">Masuk dengan Google</button>'}</div>`
    :!D?`<div class="isi">${kabar()}${galat?'':'<p role="status">Mengambil data…</p>'}</div>${galat?`<div class="kaki"><button class="pri" type="button" data-a="muatUlang">Coba lagi</button><button type="button" data-a="gantiAkun">Ganti akun Google</button></div>`:''}`
    :tab==='daf'?vDaftar():tab==='byr'?vBayar():tab==='usl'?vUsulan():layar==='periksa'?vPeriksa():vForm();
+  if(!user&&S0.tombol)S0.tombol($('gsi'),e=>{galat=e.message;gambar();});
   if(atas)scrollTo({top:0});
  }
  async function muat(){const g=++generasi;try{const d=await S0.panggil('muat');if(g===generasi&&user)D=d;}catch(e){if(g===generasi){if(!D)galat=e.message;else if(e.kode!=='sinyal')galat=e.message;}}if(g===generasi)gambar();}

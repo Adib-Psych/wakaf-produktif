@@ -44,7 +44,7 @@ exports.wagesSweep=onSchedule({...batas,timeoutSeconds:300,schedule:'0 12,23 * *
  console.log(JSON.stringify({sapuan:r.ringkas,laporan_terakhir:r.laporan_terakhir}));
 });
 // Pintu tunggal halaman lapor. Identitas diperiksa di dalam (akun Google + entry_grants).
-const ASAL=['https://adib-psych.github.io'];
+const ASAL=['https://wakaf-ngantang.firebaseapp.com','https://adib-psych.github.io'];
 exports.laporKebun=onCall({region,maxInstances:3,memory:'256MiB',timeoutSeconds:60,cors:ASAL},async req=>{
  try{return await jalankan(db,req.auth,req.data);}
  catch(e){

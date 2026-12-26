@@ -16,5 +16,48 @@
         "*-debug.log"
       ]
     }
-  ]
+  ],
+  "hosting": {
+    "public": "hosting-keluaran",
+    "predeploy": [
+      "node operations/hosting/rakit.cjs"
+    ],
+    "ignore": [
+      "**/.*"
+    ],
+    "redirects": [
+      {
+        "source": "/lapor-kebun.html",
+        "destination": "/",
+        "type": 302
+      }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "Cross-Origin-Opener-Policy",
+            "value": "same-origin-allow-popups"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "SAMEORIGIN"
+          }
+        ]
+      }
+    ]
+  }
 }
