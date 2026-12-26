@@ -20,7 +20,7 @@ export function buildPayrollState({wage,previous=null,status,paidDate=null,sourc
  return {wage_id:String(wage.id),wage:structuredClone(wage),revision:previous?previous.revision+1:1,predecessor:previous?previous.event_id:null,event_id:eventId,status,paid_date:paidDate,source,reason,owner_uid:uid,committed_at:stamp};
 }
 // Pass ORIGINAL wages and base cashbook only. Never re-project already-derived rows.
-// ADR-062: uang di muka (kasbon muka:true) sudah punya baris kas keluar sendiri pada hari diserahkan.
+// ADR-064: uang di muka (kasbon muka:true) sudah punya baris kas keluar sendiri pada hari diserahkan.
 // Upah yang memakainya dibukukan neto, supaya kas tidak terhitung dua kali.
 function deductions(kasbon){
  const out=new Map();

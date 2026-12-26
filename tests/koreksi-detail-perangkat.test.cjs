@@ -58,7 +58,7 @@ test('kolom aktivitas Upah memakai detail ringkas',async()=>{
  assert.ok(map.w1.endsWith(' — '+corrected.detail));assert.ok(!map.w1.includes('Hermes'));
 });
 
-// ADR-062: koreksi penuh dan pembatalan laporan perangkat, hanya dari fungsi server laporKebun.
+// ADR-064: koreksi penuh dan pembatalan laporan perangkat, hanya dari fungsi server laporKebun.
 function penuh(over={}){
  const {body,rows}=setup(),asli=rows.device_reports[0].data,owner=asli.owner_uid;
  const satu={...body,durasi:'full_day',tgl:'2026-11-12',tanggal:'2026-11-12'},dua={...satu,...(over.body||{})};

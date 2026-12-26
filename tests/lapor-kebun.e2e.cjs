@@ -1,5 +1,5 @@
 'use strict';
-// ADR-062: halaman lapor diuji di peramban sungguhan terhadap fungsi server di emulator Firestore.
+// ADR-064: halaman lapor diuji di peramban sungguhan terhadap fungsi server di emulator Firestore.
 // Jaringan produksi diblokir; semua data sintetis. Jalankan lewat emulators:exec (lihat entry-recovery.yml).
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const root=path.resolve(__dirname,'..'),req=n=>require(require.resolve(n,{paths:[root+'/wage-backend',root+'/recovery']}));

@@ -1,4 +1,4 @@
-// Halaman lapor pekerja (ADR-062). Tampilan saja: semua aturan ganda, koreksi dan bayar diputuskan server.
+// Halaman lapor pekerja (ADR-064). Tampilan saja: semua aturan ganda, koreksi dan bayar diputuskan server.
 const KEGIATAN={pemupukan_kimia:'Pupuk kimia',pemupukan_organik:'Pupuk organik',babat_rumput:'Babat rumput',pemangkasan:'Pemangkasan',panen:'Panen',penjemuran:'Penjemuran',sortasi_buah:'Sortasi buah'};
 const KEGIATAN_LAIN={penyemprotan:'Semprot',build_rorak:'Buat rorak',kompos_kulit_kopi:'Kompos kulit kopi',tanam_penaung:'Tanam penaung',opt_monitoring:'Cek hama',lain:'Pekerjaan lain'};
 const SEMUA={...KEGIATAN,...KEGIATAN_LAIN},DUR={setengah_hari:'Setengah hari',full_day:'Satu hari'},DANA={K1_K3:'Kebun wakaf',K4:'K4'};

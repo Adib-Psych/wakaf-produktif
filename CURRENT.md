@@ -2,7 +2,7 @@
 
 Updated: 26 December 2026. Active short handover; historical registers are evidence, not a queue to replay.
 
-## Worker page `lapor-kebun.html` — 26 December 2026 (ADR-062)
+## Worker page `lapor-kebun.html` — 26 December 2026 (ADR-064)
 
 Owner-approved from a clickable preview on 26 Dec. The official worker link is now `lapor-kebun.html`; `lapor.html`, the installed icon and the dashboard's worker cards point to it.
 

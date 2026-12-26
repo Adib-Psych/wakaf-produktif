@@ -76,7 +76,7 @@ async function rencana(db,{ulangUnresolved=false}={}){
  return {tanggal_berlaku_awal:mulai,laporan_terakhir:terakhir,proses,menunggu_atestasi:menungguAtestasi,ditahan_lama:ditahanLama};
 }
 
-// Jaring pengaman ADR-062: hitung ulang hari yang laporannya dikoreksi, lalu pakai uang di muka yang tersisa.
+// Jaring pengaman ADR-064: hitung ulang hari yang laporannya dikoreksi, lalu pakai uang di muka yang tersisa.
 async function sapuKoreksi(db){
  const p=(await db.doc('wage_policy/active').get()).data(),hari=new Set();
  const ev=await db.collection('operation_events').where('operation.kind','==',KOREKSI).get();
