@@ -20,9 +20,16 @@ export function buildPayrollState({wage,previous=null,status,paidDate=null,sourc
  return {wage_id:String(wage.id),wage:structuredClone(wage),revision:previous?previous.revision+1:1,predecessor:previous?previous.event_id:null,event_id:eventId,status,paid_date:paidDate,source,reason,owner_uid:uid,committed_at:stamp};
 }
 // Pass ORIGINAL wages and base cashbook only. Never re-project already-derived rows.
-export function projectPayroll({upah,cashbook,states}){
+// ADR-062: uang di muka (kasbon muka:true) sudah punya baris kas keluar sendiri pada hari diserahkan.
+// Upah yang memakainya dibukukan neto, supaya kas tidak terhitung dua kali.
+function deductions(kasbon){
+ const out=new Map();
+ for(const k of Array.isArray(kasbon)?kasbon:[])if(k?.muka===true)for(const p of k.potongan||[]){if(!Array.isArray(p.upah_ids)||p.upah_ids.length!==1||!Number.isSafeInteger(p.jumlah)||p.jumlah<=0)throw Error('Malformed advance deduction');const w=String(p.upah_ids[0]);out.set(w,(out.get(w)||0)+p.jumlah);}
+ return out;
+}
+export function projectPayroll({upah,cashbook,states,kasbon=null}){
  if(!Array.isArray(upah)||!Array.isArray(cashbook)||!Array.isArray(states))throw Error('Incomplete payroll sources');
- const seen=new Set(),wages=structuredClone(upah),cash=structuredClone(cashbook);
+ const cut=deductions(kasbon),seen=new Set(),wages=structuredClone(upah),cash=structuredClone(cashbook);
  for(const state of [...states].sort((a,b)=>String(a.wage_id).localeCompare(String(b.wage_id)))){
   if(!state||seen.has(state.wage_id))throw Error('Duplicate payroll state');seen.add(state.wage_id);
   const matches=upah.filter(w=>String(w.id)===state.wage_id);
@@ -37,7 +44,8 @@ export function projectPayroll({upah,cashbook,states}){
   if(state.status==='lunas'){
    if(!calendar(state.paid_date)||state.source!==(w.fund==='K4'?'pribadi':'wakif'))throw Error('Malformed paid state');
    out.bayar_tgl=state.paid_date;out.bayar_source=state.source;
-   cash.push({id:'cb_payroll_'+wid,tgl:state.paid_date,tipe:'bayar_upah',kat:w.model==='borongan'?'4.1':w.pelapor==='YIT'?'3.1':'3.2',ket:'Upah '+(w.name||w.worker||w.pelapor)+' — '+(w.aktivitas||w.tgl),masuk:0,keluar:w.tarif*w.qty,src:'payroll',nota:null,ref:'upah_'+wid,...(w.fund==='K4'?{fund:'K4'}:{})});
+   const gross=w.tarif*w.qty,used=cut.get(wid)||0;if(used>gross)throw Error('Advance deduction exceeds wage');
+   cash.push({id:'cb_payroll_'+wid,tgl:state.paid_date,tipe:'bayar_upah',kat:w.model==='borongan'?'4.1':w.pelapor==='YIT'?'3.1':'3.2',ket:'Upah '+(w.name||w.worker||w.pelapor)+' — '+(w.aktivitas||w.tgl)+(used?' — dipotong bayar di muka':''),masuk:0,keluar:gross-used,...(used?{keluar_bruto:gross,potong_kasbon:used}:{}),src:'payroll',nota:null,ref:'upah_'+wid,...(w.fund==='K4'?{fund:'K4'}:{})});
   }else if(state.paid_date!==null||state.source!==null||!text(state.reason)||state.revision<2)throw Error('Malformed cancellation');
  }
  return {upah:wages,cashbook:cash};

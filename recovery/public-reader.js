@@ -46,10 +46,12 @@ export function createPublicReader({readCollection,timeoutMs=15000}){
   domains.upah={state:wageFailures.length?(wageFailures.some(c=>collections[c].state==='error')?'error':'stale'):value.upah==null?'missing':value.upah.length?'available':'empty',sources:['upah',...wageSources],unavailable:wageFailures};
   const errors=PUBLIC_READ_COLLECTIONS.filter(c=>['stale','error'].includes(collections[c].state));if(decoded.rejected)errors.push('reports:invalid-rows');
   try{
-   if(['upah','cashbook',...wageSources].some(c=>['stale','error'].includes(collections[c].state)))throw Error('payroll-events-unconfirmed');
+   if(['upah','cashbook','sop_status',...wageSources].some(c=>['stale','error'].includes(collections[c].state)))throw Error('payroll-events-unconfirmed');
    const states=(rows.payroll_states||[]).map(r=>r.data);
    for(const state of states){const event=(rows.payroll_events||[]).find(r=>r.id===state.event_id);if(!event||state.wage_id!==String(state.wage?.id)||globalThis.workerReportContent(state)!==globalThis.workerReportContent(event.data))throw Error('payroll-events-unconfirmed');}
-   const projected=projectPayroll({upah:value.upah,cashbook:value.cashbook,states});value.upah=projected.upah;value.cashbook=projected.cashbook;
+   const projected=projectPayroll({upah:value.upah,cashbook:value.cashbook,states,kasbon:value.kasbon});value.upah=projected.upah;value.cashbook=projected.cashbook;
+   // Peta tampilan saja; baris upah tidak boleh ditambah kolom (PR #41).
+   value.wagePayer=Object.fromEntries(states.filter(s=>s.status==='lunas').map(s=>[s.wage_id,/^Dicatat lewat Christo$/.test(s.reason)?'lewat Christo':/^Dibayar di muka /.test(s.reason)?'dibayar di muka':'']).filter(x=>x[1]));
    previous.payroll={upah:structuredClone(value.upah),cashbook:structuredClone(value.cashbook)};
   }catch{
    errors.push('payroll-events-unconfirmed');const state=previous.payroll?'stale':'error';domains.upah={...domains.upah,state};domains.cashbook={...domains.cashbook,state};

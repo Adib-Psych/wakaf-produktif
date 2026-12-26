@@ -174,7 +174,11 @@ Tagline-only. NO duplicate navbar nav-links. NO hadis (sebelumnya digabung, seka
 
 ## 4. Visual Style (Locked)
 
-### 4.1 Palette R2 Eucalyptus
+### 4.0 Dashboard dan halaman kerja: palet Musim Panen (Adib, 26 Des 2026)
+
+Dashboard (`monitor-v2.html`) dan semua halaman kerja, termasuk `lapor-kebun.html`, memakai palet Musim Panen dari `recovery/harvest-presentation.css`: plum `#74465f`, plum tua `#432d38`, latar `#f7f4f1`, krem `#f8f4ef`, garis `#e4d9df`, teks `#30282b`. Hijau hanya untuk status selesai, merah untuk peringatan. Jangan memakai hijau Eucalyptus dari PWA lama di halaman kerja. Bagian 4.1 di bawah hanya untuk situs publik.
+
+### 4.1 Palette R2 Eucalyptus (situs publik)
 
 ```css
 --dark:    #2e4040  /* navbar, hero bg, footer */

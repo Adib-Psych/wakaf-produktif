@@ -11,6 +11,6 @@ test('ikon tanpa token dan link bertoken sama-sama menampilkan halaman pengganti
  for(const c of ['','?w=CHRISTO','?w=TIDAKADA']){const k=jalankan(c);assert.deepEqual(k.retiredPage,['on'],c);assert.equal(k.errorPage,undefined);assert.deepEqual(k.body,['lapor-pensiun']);}
 });
 test('halaman pengganti dan ikon baru menuju formulir resmi',()=>{
- assert.match(s.slice(s.indexOf('id="retiredPage"'),s.indexOf('MAIN APP')),/href="monitor-v2\.html#isi-laporan"/);
- assert.equal(JSON.parse(fs.readFileSync('worker-manifest.json','utf8')).start_url,'./monitor-v2.html#isi-laporan');
+ assert.match(s.slice(s.indexOf('id="retiredPage"'),s.indexOf('MAIN APP')),/href="lapor-kebun\.html"/);
+ assert.equal(JSON.parse(fs.readFileSync('worker-manifest.json','utf8')).start_url,'./lapor-kebun.html');
 });

@@ -115,7 +115,7 @@ test('active applyOwnerSnapshot retains all paired payroll rows while renderers 
  assert.deepEqual(plain(vm.runInContext('CASHBOOK',c)),plain(next.cashbook));
  assert.deepEqual(next.cashbook.slice(0,legacyCash.length),legacyCash);
  const restored=fs.readFileSync(path.join(__dirname,'restored-dashboard.js'),'utf8'),reader=fs.readFileSync(path.join(__dirname,'public-reader.js'),'utf8');
- assert.match(reader,/projectPayroll\(\{upah:value.upah,cashbook:value.cashbook,states\}\)/);
+ assert.match(reader,/projectPayroll\(\{upah:value.upah,cashbook:value.cashbook,states,kasbon:value.kasbon\}\)/);
  assert.match(restored,/window.applyOwnerSnapshot\(snapshot\)/);assert.match(restored,/window\[fn\]\?\.\(\)/);
  assert.doesNotMatch(restored,/window\.(?:renderCashbook|renderDashboard|renderBudgetChart|renderUpahTable)\s*=/);
 });

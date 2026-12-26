@@ -38,7 +38,8 @@
  *   FIRESTORE_EMULATOR_HOST untuk uji.
  * KODE KELUAR: 0 bersih · 3 ada yang ditahan/menunggu atestasi (catat Keluhan) · 1 galat.
  */
-const {processCreated}=require('./processor.cjs');
+const {processCreated,hitungHari,KOREKSI}=require('./processor.cjs');
+const {pakaiMuka}=require('./muka.cjs');
 const {buatIzin,sapuIzin}=require('./izin-bayar.cjs');
 
 const PASANGAN={device_reports:'device_receipts',laporan:'entry_receipts'};
@@ -75,15 +76,34 @@ async function rencana(db,{ulangUnresolved=false}={}){
  return {tanggal_berlaku_awal:mulai,laporan_terakhir:terakhir,proses,menunggu_atestasi:menungguAtestasi,ditahan_lama:ditahanLama};
 }
 
+// Jaring pengaman ADR-062: hitung ulang hari yang laporannya dikoreksi, lalu pakai uang di muka yang tersisa.
+async function sapuKoreksi(db){
+ const p=(await db.doc('wage_policy/active').get()).data(),hari=new Set();
+ const ev=await db.collection('operation_events').where('operation.kind','==',KOREKSI).get();
+ if(!ev.size)return 0;
+ const tambah=b=>{const t=p?.workers?.[b?.pelapor]?.legacy_token;if(t&&typeof b.tanggal==='string')hari.add(t+'|'+b.tanggal);};
+ const asal=await db.getAll(...[...new Set(ev.docs.map(d=>d.data().operation.target))].map(id=>db.doc('device_reports/'+id)));
+ ev.docs.forEach(d=>tambah(d.data().operation.body));asal.forEach(d=>tambah(d.data()?.submitted_body));
+ for(const h of hari){const [t,tgl]=h.split('|');await hitungHari(db,t,tgl);}
+ return hari.size;
+}
+async function sapuMuka(db){
+ const k=(await db.doc('sop_status/kasbon').get()).data()?.data;
+ if(!Array.isArray(k)||!k.some(x=>x?.muka===true&&(Number(x.jumlah)||0)>(Number(x.terpotong)||0)))return 0;
+ let n=0;for(const d of (await db.collection('wage_entitlements').orderBy('tgl').get()).docs)if((await pakaiMuka(db,d.id)).status==='lunas')n++;
+ return n;
+}
+
 async function sapu(db,{terapkan=false,ulangUnresolved=false}={}){
  const r=await rencana(db,{ulangUnresolved});
  const hasil=[];
  if(terapkan)for(const p of r.proses){const x=await processCreated(db,p.lane,p.id);hasil.push({...p,status:x.status,alasan:x.reason,wage:x.worker&&x.tgl?`wage_v1_${x.worker}_${x.tgl}`:null});}
  const dibuat=hasil.filter(h=>h.status==='created').length,ada=hasil.filter(h=>h.status==='existing').length;
  const ditahan=hasil.filter(h=>h.status==='unresolved');
+ const koreksi=terapkan?await sapuKoreksi(db):0,muka=terapkan?await sapuMuka(db):0;
  const izin=await sapuIzin(db,{tulis:terapkan});
  const perluTinjau=ditahan.length+r.menunggu_atestasi.length+izin.ringkas.ditahan;
- return {...r,terapkan,hasil,izin_bayar:izin.hasil,ringkas:{diproses:hasil.length,dibuat,sudah_ada:ada,ditahan:ditahan.length,menunggu_atestasi:r.menunggu_atestasi.length,ditahan_lama:r.ditahan_lama.length,izin_dibuat:izin.ringkas.dibuat,izin_akan_dibuat:izin.ringkas.akan_dibuat,izin_ditahan:izin.ringkas.ditahan},kode:perluTinjau?3:0};
+ return {...r,terapkan,hasil,izin_bayar:izin.hasil,ringkas:{diproses:hasil.length,dibuat,sudah_ada:ada,ditahan:ditahan.length,menunggu_atestasi:r.menunggu_atestasi.length,ditahan_lama:r.ditahan_lama.length,izin_dibuat:izin.ringkas.dibuat,izin_akan_dibuat:izin.ringkas.akan_dibuat,izin_ditahan:izin.ringkas.ditahan,koreksi_dihitung:koreksi,lunas_dari_muka:muka},kode:perluTinjau?3:0};
 }
 
 // ------------------------------------------------------------------ pendengar entry

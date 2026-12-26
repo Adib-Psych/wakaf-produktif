@@ -2,6 +2,10 @@
 
 > 25 Des 2026: pemilik memilih Cloud Functions (`index.cjs`: pemicu + izin bayar + `wagesSweep`). Status pemasangan dan urutannya ada di `CURRENT.md`. Sampai fungsi terpasang, jalur di bawah adalah catatan pendengar server.
 
+## Halaman lapor kebun: `lapor.cjs`, `muka.cjs` (ADR-062, 26 Des 2026)
+
+Fungsi panggil `laporKebun`, aksi: `muat`, `kirim`, `perbaiki`, `batalkan`, `bayar`, `urungkan`, `putuskan`, `foto`. Aturan lengkap ada di kepala `lapor.cjs`. Menambah pekerja yang boleh dibayarkan akun pencatat = ubah `PEKERJA_DIBAYARKAN` atas keputusan pemilik. Pasang: `firebase deploy --only functions:wages --project wakaf-ngantang`.
+
 ## Pembentukan hak upah saat entry + sapuan malam (ADR-050, 9 Nov 2026) — jalur yang DIPAKAI
 
 Karena Cloud Functions tidak dipasang (billing ditolak), `nightly.cjs` memanggil `processCreated` yang sama dari Thar Lay dengan Application Default Credentials Hermes (di luar repo). Atas arahan Wakif (9 Nov), hak upah dibentuk **saat ada entry**:

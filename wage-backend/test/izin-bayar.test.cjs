@@ -46,7 +46,7 @@ test('syarat lain menahan tanpa menulis',{skip:!enabled},async()=>{
  const kasus=[
   [{w:wage({eligible:false})},'hak_upah_tidak_eligible'],
   [{w:wage({status:'lunas'})},'hak_upah_tidak_eligible'],
-  [{w:wage({sources:[]})},'sumber_tidak_tunggal'],
+  [{w:wage({sources:[]})},'sumber_tidak_ada'],
   [{proses:{status:'unresolved',reason:'duration_missing'}},'proses_belum_tuntas'],
   [{proses:null},'proses_belum_tuntas'],
   [{upah:[{pelapor:'CHRISTO',tgl:'2026-11-09',status:'lunas'}]},'upah_lama_tanggal_sama'],
